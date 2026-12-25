@@ -3,6 +3,7 @@ import { Link, navigate } from '../lib/router.jsx'
 import { authClient } from '../lib/auth.js'
 import { useAuth } from '../auth/AuthProvider.jsx'
 import { Breadcrumbs } from '../components/ui.jsx'
+import GoogleSignIn from '../components/GoogleSignIn.jsx'
 
 function errorText(err, L) {
   const code = String(err?.code || err?.error?.code || '').toUpperCase()
@@ -17,7 +18,7 @@ function errorText(err, L) {
 
 export default function AuthPage({ L }) {
   const auth = useAuth()
-  const [mode, setMode] = useState('signin')
+  const [mode, setMode] = useState(() => (new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'signin'))
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -90,6 +91,8 @@ export default function AuthPage({ L }) {
                   <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'tab active' : 'tab'} onClick={() => { setMode('signin'); setError('') }}>{L.signIn}</button>
                   <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'tab active' : 'tab'} onClick={() => { setMode('signup'); setError('') }}>{L.signUp}</button>
                 </div>
+                <GoogleSignIn L={L} />
+                <div className="divider"><span>{L.orEmail}</span></div>
                 <form onSubmit={submit} className="form" noValidate>
                   {mode === 'signup' && (
                     <label>
