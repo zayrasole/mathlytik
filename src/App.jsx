@@ -1,35 +1,69 @@
-import { useState } from 'react'
-import './App.css'
+import { useEffect } from 'react'
+import Layout from './components/Layout.jsx'
+import HomePage from './pages/HomePage.jsx'
+import CountryPage from './pages/CountryPage.jsx'
+import TrackPage from './pages/TrackPage.jsx'
+import ChapterPage from './pages/ChapterPage.jsx'
+import NotaPage from './pages/NotaPage.jsx'
+import PracticePage from './pages/PracticePage.jsx'
+import BossPage from './pages/BossPage.jsx'
+import AuthPage from './pages/AuthPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+import { usePath, segments } from './lib/router.jsx'
+import { getCountry, getTrack, getChapter } from './data/curriculum.js'
+import { t } from './i18n.js'
 
-const COUNTRIES = [
-  { code: 'MY', name: 'Malaysia' },
-  { code: 'ID', name: 'Indonesia' },
-  { code: 'SG', name: 'Singapore' },
-  { code: 'BN', name: 'Brunei' },
-  { code: 'GB', name: 'United Kingdom' },
-  { code: 'AU', name: 'Australia' },
-  { code: 'US', name: 'United States' },
-  { code: 'IN', name: 'India' },
-  { code: 'JP', name: 'Japan' },
-  { code: 'KR', name: 'South Korea' },
-]
+// URL structure: /:country/:track/:chapter/:station
+//   /                                   country selector
+//   /malaysia                           exam tracks for Malaysia
+//   /malaysia/spm-matematik-1449        chapters
+//   /malaysia/spm-matematik-1449/1449-01            chapter stations
+//   /malaysia/spm-matematik-1449/1449-01/nota       Nota
+//   /malaysia/spm-matematik-1449/1449-01/latih-tubi Latih Tubi
+//   /malaysia/spm-matematik-1449/1449-01/boss       Boss
+//   /auth                               sign in / sign up / sign out
+
+const STATIONS = { nota: NotaPage, 'latih-tubi': PracticePage, boss: BossPage }
+
+function resolve(path) {
+  const parts = segments(path)
+  if (parts.length === 0) return { page: 'home' }
+  if (parts[0] === 'auth' && parts.length === 1) return { page: 'auth' }
+  const country = getCountry(parts[0])
+  if (!country) return { page: 'notfound' }
+  if (parts.length === 1) return { page: 'country', country }
+  const track = getTrack(country, parts[1])
+  if (!track) return { page: 'notfound', country }
+  if (parts.length === 2) return { page: 'track', country, track }
+  const chapter = getChapter(track, parts[2])
+  if (!chapter) return { page: 'notfound', country, track }
+  if (parts.length === 3) return { page: 'chapter', country, track, chapter }
+  if (parts.length === 4 && STATIONS[parts[3]]) return { page: parts[3], country, track, chapter }
+  return { page: 'notfound', country, track, chapter }
+}
 
 export default function App() {
-  const [country, setCountry] = useState('MY')
+  const path = usePath()
+  const r = resolve(path)
+  const lang = r.track?.lang || r.country?.lang || 'en'
+  const L = t(lang)
 
-  return (
-    <div className="app">
-      <h1>Mathlytik</h1>
-      <p>Gamified math for national exams</p>
-      <label>
-        Country:
-        <select value={country} onChange={e => setCountry(e.target.value)}>
-          {COUNTRIES.map(c => (
-            <option key={c.code} value={c.code}>{c.name}</option>
-          ))}
-        </select>
-      </label>
-      <p>Selected: {country}</p>
-    </div>
-  )
+  useEffect(() => {
+    document.documentElement.lang = lang === 'ms' ? 'ms' : lang === 'id' ? 'id' : 'en'
+  }, [lang])
+
+  let view
+  switch (r.page) {
+    case 'home': view = <HomePage L={L} />; break
+    case 'auth': view = <AuthPage L={L} />; break
+    case 'country': view = <CountryPage country={r.country} />; break
+    case 'track': view = <TrackPage country={r.country} track={r.track} />; break
+    case 'chapter': view = <ChapterPage country={r.country} track={r.track} chapter={r.chapter} />; break
+    case 'nota': view = <NotaPage country={r.country} track={r.track} chapter={r.chapter} />; break
+    case 'latih-tubi': view = <PracticePage country={r.country} track={r.track} chapter={r.chapter} />; break
+    case 'boss': view = <BossPage country={r.country} track={r.track} chapter={r.chapter} />; break
+    default: view = <NotFoundPage L={L} />
+  }
+
+  return <Layout L={L} country={r.country}>{view}</Layout>
 }
