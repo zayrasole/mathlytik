@@ -65,7 +65,7 @@ export default function AuthPage({ L }) {
 
   return (
     <section className="auth-wrap">
-      <Breadcrumbs items={[{ to: '/', label: L.home }, { label: L.account }]} />
+      <Breadcrumbs items={[{ to: '/?home=1', label: L.home }, { label: L.account }]} />
       <div className="panel auth-card">
         {auth?.loading ? (
           <p className="muted">{L.authWorking}</p>
@@ -74,7 +74,7 @@ export default function AuthPage({ L }) {
             <h1>{L.welcome}{user.name ? `, ${user.name}` : ''}</h1>
             <p className="muted">{L.signedInAs} <strong>{user.email}</strong></p>
             <div className="actions">
-              <Link to="/" className="btn btn-ghost">{L.home}</Link>
+              <Link to="/?home=1" className="btn btn-ghost">{L.home}</Link>
               <button type="button" className="btn btn-primary" onClick={doSignOut} disabled={pending}>{L.signOut}</button>
             </div>
           </>

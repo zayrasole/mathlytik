@@ -8,7 +8,7 @@ export default function CountryPage({ country }) {
   const tracks = getTracks(country)
   return (
     <section>
-      <Breadcrumbs items={[{ to: '/', label: L.home }, { label: country.name }]} />
+      <Breadcrumbs items={[{ to: '/?home=1', label: L.home }, { label: country.name }]} />
       <p className="eyebrow">{L.railNetwork}</p>
       <h1><span aria-hidden="true">{country.flag}</span> {country.name}</h1>
       <p className="lead">{L.tracksSub}</p>

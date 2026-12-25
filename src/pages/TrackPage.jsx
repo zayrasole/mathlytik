@@ -11,7 +11,7 @@ export default function TrackPage({ country, track }) {
   return (
     <section>
       <Breadcrumbs items={[
-        { to: '/', label: L.home },
+        { to: '/?home=1', label: L.home },
         { to: `/${country.slug}`, label: country.name },
         { label: `${track.name} ${track.code}` },
       ]} />

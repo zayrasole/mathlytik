@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '../lib/router.jsx'
 import { Breadcrumbs, SkeletonBadge } from '../components/ui.jsx'
+import SceneHeader from '../components/SceneHeader.jsx'
 import { CardSlots } from '../components/Slots.jsx'
 import QuestionCard from '../components/QuestionCard.jsx'
 import { chapterCrumbs, chapterLang, stationNumber } from './ChapterPage.jsx'
@@ -62,10 +63,12 @@ export default function PracticePage({ country, track, chapter }) {
   const stationName = `${L.station} ${stationNumber(track, chapter)}`
 
   return (
-    <section className="lesson">
+    <section className="lesson scene-page">
       <Breadcrumbs items={chapterCrumbs(country, track, chapter, L, L.latih)} />
-      <p className="eyebrow"><span aria-hidden="true">🚉</span> {stationName} · {chapterTitle(chapter, L.lang)}</p>
-      <h1>{L.latih} {!data && !loading && <SkeletonBadge text={L.skeletonBadge} />}</h1>
+      <SceneHeader src="/assets/train/train-window-practice.webp">
+        <p className="eyebrow"><span aria-hidden="true">🚉</span> {stationName} · {chapterTitle(chapter, L.lang)}</p>
+        <h1>{L.latih} {!data && !loading && <SkeletonBadge text={L.skeletonBadge} />}</h1>
+      </SceneHeader>
 
       {loading && <p className="notice" role="status">{L.loadingContent}</p>}
       {error && <p className="notice" role="alert">{L.loadError}</p>}

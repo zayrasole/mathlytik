@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from '../lib/router.jsx'
 import { Breadcrumbs, SkeletonBadge } from '../components/ui.jsx'
-import { CastSlot, MediaSlots } from '../components/Slots.jsx'
+import SceneHeader from '../components/SceneHeader.jsx'
 import MathText from '../components/MathText.jsx'
 import { chapterCrumbs, chapterLang, stationNumber } from './ChapterPage.jsx'
 import { chapterTitle } from '../i18n.js'
@@ -28,15 +28,16 @@ export default function NotaPage({ country, track, chapter }) {
   const note = data?.note
 
   return (
-    <article className="lesson cabin">
+    <article className="lesson cabin scene-page">
       <Breadcrumbs items={chapterCrumbs(country, track, chapter, L, L.nota)} />
-      <p className="eyebrow"><span aria-hidden="true">🚉</span> {L.station} {stationNumber(track, chapter)} · {chapterTitle(chapter, L.lang)}</p>
-      <h1>{L.nota} {!note && !loading && <SkeletonBadge text={L.skeletonBadge} />}</h1>
+      <SceneHeader src="/assets/train/train-window-practice.webp">
+        <p className="eyebrow"><span aria-hidden="true">🚉</span> {L.station} {stationNumber(track, chapter)} · {chapterTitle(chapter, L.lang)}</p>
+        <h1>{L.nota} {!note && !loading && <SkeletonBadge text={L.skeletonBadge} />}</h1>
+      </SceneHeader>
 
       {loading && <p className="notice" role="status">{L.loadingContent}</p>}
       {error && <p className="notice" role="alert">{L.loadError}</p>}
 
-      <CastSlot L={L} />
 
       {note ? (
         <>
@@ -96,7 +97,6 @@ export default function NotaPage({ country, track, chapter }) {
         </>
       )}
 
-      <MediaSlots L={L} />
 
       <div className="actions">
         <Link to={base} className="btn btn-ghost">‹ {L.back}</Link>

@@ -1,8 +1,8 @@
-import { Link, navigate } from '../lib/router.jsx'
+import { Link } from '../lib/router.jsx'
 import { useAuth } from '../auth/AuthProvider.jsx'
-import { COUNTRIES } from '../data/curriculum.js'
+import RouteSwitcher from './RouteSwitcher.jsx'
 
-export default function Layout({ L, country, children }) {
+export default function Layout({ L, country, track, children }) {
   const auth = useAuth()
   const user = auth?.user
 
@@ -17,19 +17,7 @@ export default function Layout({ L, country, children }) {
           </span>
         </Link>
         <div className="topbar-actions">
-          <label className="country-quick">
-            <span className="sr-only">{L.country}</span>
-            <select
-              value={country ? country.slug : ''}
-              onChange={e => navigate(e.target.value ? `/${e.target.value}` : '/')}
-              aria-label={L.country}
-            >
-              <option value="">{L.country}</option>
-              {COUNTRIES.map(c => (
-                <option key={c.code} value={c.slug}>{c.flag} {c.name}</option>
-              ))}
-            </select>
-          </label>
+          <RouteSwitcher L={L} country={country} track={track} />
           {auth?.loading ? null : user ? (
             <Link to="/auth" className="btn btn-ghost btn-user" title={user.email}>
               <span className="avatar" aria-hidden="true">{(user.name || user.email || '?').slice(0, 1).toUpperCase()}</span>

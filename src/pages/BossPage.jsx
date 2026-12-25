@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from '../lib/router.jsx'
 import { Breadcrumbs, SkeletonBadge } from '../components/ui.jsx'
-import { CardSlots, MediaSlots } from '../components/Slots.jsx'
+import SceneHeader from '../components/SceneHeader.jsx'
 import QuestionCard from '../components/QuestionCard.jsx'
 import MathText from '../components/MathText.jsx'
 import { StationCard } from './PracticePage.jsx'
@@ -33,7 +33,6 @@ export default function BossPage({ country, track, chapter }) {
   const base = `/${country.slug}/${track.slug}/${chapter.slug}`
   const { loading, data, error } = useStationContent(chapter.id)
   const boss = data?.boss || []
-  const [ready, setReady] = useState(L.readinessItems.map(() => false))
   const [phase, setPhase] = useState('brief') // brief | battle | won | lost
   const [cards, setCards] = useState(() => getStationCards(chapter.id))
   const [i, setI] = useState(0)
@@ -41,7 +40,6 @@ export default function BossPage({ country, track, chapter }) {
   const [bossHp, setBossHp] = useState(BOSS_HP)
   const [log, setLog] = useState('')
   const [correctCount, setCorrectCount] = useState(0)
-  const allReady = ready.every(Boolean)
   const hasDeckCard = Boolean(cards.practice)
   const startHp = PLAYER_HP + (hasDeckCard ? CARD_BONUS : 0)
   const stationName = `${L.station} ${stationNumber(track, chapter)}`
@@ -88,10 +86,12 @@ export default function BossPage({ country, track, chapter }) {
   }
 
   return (
-    <section className="lesson">
+    <section className="lesson scene-page">
       <Breadcrumbs items={chapterCrumbs(country, track, chapter, L, L.boss)} />
-      <p className="eyebrow"><span aria-hidden="true">🚉</span> {stationName} · {chapterTitle(chapter, L.lang)}</p>
-      <h1>{L.boss} {!data && !loading && <SkeletonBadge text={L.skeletonBadge} />}</h1>
+      <SceneHeader src="/assets/train/boss-station-twilight.webp" tone="boss">
+        <p className="eyebrow"><span aria-hidden="true">🚉</span> {stationName} · {chapterTitle(chapter, L.lang)}</p>
+        <h1>{L.boss} {!data && !loading && <SkeletonBadge text={L.skeletonBadge} />}</h1>
+      </SceneHeader>
 
       {loading && <p className="notice" role="status">{L.loadingContent}</p>}
       {error && <p className="notice" role="alert">{L.loadError}</p>}
@@ -111,50 +111,27 @@ export default function BossPage({ country, track, chapter }) {
             </ul>
           </section>
 
-          <section className="panel">
-            <h2>🃏 {L.cardDeck}</h2>
-            {data ? (
-              <div className="collection-row">
-                <StationCard L={L} station={stationName} unlocked={hasDeckCard} />
-                <StationCard L={L} station={stationName} unlocked={Boolean(cards.boss)} kind="boss" />
-              </div>
-            ) : <CardSlots L={L} count={5} label={L.cardDeck} />}
-            <p className="muted small">{hasDeckCard ? L.deckBonus : L.deckNoBonus}</p>
-          </section>
-
-          <section className="panel">
-            <h2>{L.readiness}</h2>
-            <ul className="checklist">
-              {L.readinessItems.map((item, idx) => (
-                <li key={item}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={ready[idx]}
-                      onChange={e => setReady(r => r.map((v, j) => (j === idx ? e.target.checked : v)))}
-                    />
-                    <span>{item}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <div className={`bonus-slot ${hasDeckCard ? 'ready' : 'locked'}`} data-bonus-card="brief">
+            <span aria-hidden="true">{hasDeckCard ? '🃏' : '🔒'}</span>
+            <span>
+              <strong>{L.bonusCard}</strong>
+              <small>{hasDeckCard ? L.deckBonus : L.deckNoBonus}</small>
+            </span>
+          </div>
 
           <div className="actions">
             <Link to={base} className="btn btn-ghost">‹ {L.back}</Link>
-            <button type="button" className="btn btn-boss" disabled={!allReady || !boss.length} onClick={start}>
+            <button type="button" className="btn btn-boss" disabled={!boss.length} onClick={start}>
               {L.startBoss}
             </button>
           </div>
-          {!allReady && <p className="muted small">{L.bossLocked}</p>}
           {!loading && !boss.length && <p className="notice">{L.bossPending}</p>}
         </>
       )}
 
       {phase === 'battle' && boss[i] && (
         <section className="boss-stage" data-battle-slot="card-battle-arena">
-          <div className="panel arena">
-            <h2>{L.bossStage}</h2>
+          <div className="panel arena hp-top">
             <div className="hp-grid">
               <HpBar label={`🧑 ${L.player}`} hp={playerHp} max={startHp} tone="player" />
               <HpBar label={`⚔️ ${L.bossName}`} hp={bossHp} max={BOSS_HP} tone="boss" />
@@ -170,12 +147,19 @@ export default function BossPage({ country, track, chapter }) {
             onResolved={resolveTurn}
             resolvedLabel={L.nextTurn}
           />
-          {boss[i].rubric?.length > 0 && (
-            <details className="panel rubric">
-              <summary>{L.rubric}</summary>
-              <ul>{boss[i].rubric.map((r, k) => <li key={k}><MathText text={r} /></li>)}</ul>
-            </details>
-          )}
+          <button
+            type="button"
+            className={`bonus-slot bonus-button ${hasDeckCard ? 'ready' : 'locked'}`}
+            data-bonus-card="battle"
+            disabled={!hasDeckCard}
+            aria-label={L.bonusCard}
+          >
+            <span aria-hidden="true">{hasDeckCard ? '🃏' : '🔒'}</span>
+            <span>
+              <strong>{L.bonusCard}</strong>
+              <small>{hasDeckCard ? L.deckBonus : L.deckNoBonus}</small>
+            </span>
+          </button>
           <div className="actions">
             <button type="button" className="btn btn-ghost" onClick={() => setPhase('brief')}>‹ {L.exitBoss}</button>
           </div>
@@ -199,7 +183,6 @@ export default function BossPage({ country, track, chapter }) {
           ) : (
             <p>{L.defeatText}</p>
           )}
-          <MediaSlots L={L} />
           <div className="actions center-actions">
             <button type="button" className="btn btn-ghost" onClick={start}>{L.restart}</button>
             <Link to={base} className="btn btn-primary">{L.chapterHub}</Link>

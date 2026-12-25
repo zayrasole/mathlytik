@@ -1,13 +1,12 @@
 import { Link } from '../lib/router.jsx'
 import { Breadcrumbs } from '../components/ui.jsx'
-import { CastSlot, MediaSlots } from '../components/Slots.jsx'
 import { t, chapterTitle } from '../i18n.js'
 
 export function chapterCrumbs(country, track, chapter, L, extra) {
   const base = `/${country.slug}/${track.slug}`
   const n = track.chapters.findIndex(c => c.id === chapter.id) + 1
   const items = [
-    { to: '/', label: L.home },
+    { to: '/?home=1', label: L.home },
     { to: `/${country.slug}`, label: country.name },
     { to: base, label: `${track.name} ${track.code}` },
     { to: `${base}/${chapter.slug}`, label: `${L.station} ${n} · ${chapterTitle(chapter, L.lang)}` },
@@ -53,8 +52,6 @@ export default function ChapterPage({ country, track, chapter }) {
           </li>
         ))}
       </ul>
-      <CastSlot L={L} />
-      <MediaSlots L={L} />
     </section>
   )
 }

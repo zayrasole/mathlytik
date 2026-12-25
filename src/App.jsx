@@ -12,6 +12,8 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import { usePath, segments } from './lib/router.jsx'
 import { getCountry, getTrack, getChapter } from './data/curriculum.js'
 import { t } from './i18n.js'
+import { navigate } from './lib/router.jsx'
+import { readLastRoute, saveLastRoute } from './lib/lastRoute.js'
 
 // URL structure: /:country/:track/:chapter/:station
 //   /                                   country selector
@@ -52,6 +54,18 @@ export default function App() {
     document.documentElement.lang = lang === 'ms' ? 'ms' : lang === 'id' ? 'id' : 'en'
   }, [lang])
 
+  useEffect(() => {
+    if (r.country && r.track) saveLastRoute(r.country.slug, r.track.slug)
+  }, [r.country, r.track])
+
+  useEffect(() => {
+    if (path !== '/') return
+    const stay = new URLSearchParams(window.location.search).get('home') === '1'
+    if (stay) return
+    const saved = readLastRoute()
+    if (saved) navigate(saved.path, { replace: true })
+  }, [path])
+
   let view
   switch (r.page) {
     case 'home': view = <HomePage L={L} />; break
@@ -65,5 +79,5 @@ export default function App() {
     default: view = <NotFoundPage L={L} />
   }
 
-  return <Layout L={L} country={r.country}>{view}</Layout>
+  return <Layout L={L} country={r.country} track={r.track}>{view}</Layout>
 }

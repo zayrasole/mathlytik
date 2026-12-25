@@ -5,7 +5,7 @@ export default function NotFoundPage({ L }) {
     <section className="center">
       <h1>{L.notFound}</h1>
       <p className="lead">{L.notFoundText}</p>
-      <Link to="/" className="btn btn-primary">{L.home}</Link>
+      <Link to="/?home=1" className="btn btn-primary">{L.home}</Link>
     </section>
   )
 }
